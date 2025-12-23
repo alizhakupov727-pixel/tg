@@ -36,15 +36,16 @@ async def process_channel(client, channel_name):
             if not is_relevant(text):
                 continue
 
-            # 2. Извлечение данных
-            contact = extract_contact(text) # Доработать filters.py чтобы возвращал dict или list
+            # Определяем заголовок (например, первая строка сообщения)
+            first_line = text.split('\n')[0][:100] # Берем первую строку, макс 100 символов
             
             job = {
                 "fingerprint": fingerprint,
-                "title": text.splitlines()[0][:200], # Первая строка как заголовок
+                "title": first_line,  # Теперь переменная определена
                 "description": text,
-                "contact": contact,
-                "company_name_raw": None # Можно пробовать regex для "Компания: ..."
+                "contact": extract_contact(text),
+                "company_name_raw": None,
+                "date": msg.date.replace(tzinfo=None) # Важно: убираем часовой пояс для базы
             }
             
             await save_raw_job(job)

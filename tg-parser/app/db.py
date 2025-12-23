@@ -17,13 +17,29 @@ async def get_pool() -> asyncpg.Pool:
 
 async def save_raw_job(job: dict):
     pool = await get_pool()
-    # Преобразуем контакты в JSON-строку для записи
     contact_json = json.dumps(job["contact"]) if job["contact"] else None
     
     query = """
         INSERT INTO job_posting_sources
         (fingerprint_source, title, description, contact, company_name_raw, source_type, created_at)
-        VALUES ($1, $2, $3, $4, $5, 'telegram', NOW())
+        VALUES ($1, $2, $3, $4, $5, 'telegram', $6)
+        ON CONFLICT (fingerprint_source) DO NOTHING
+    """
+    
+    async with pool.acquire() as conn:
+        await conn.execute(query,
+            job["fingerprint"],
+            job["title"],
+            job["description"],
+            contact_json,
+            job["company_name_raw"],
+            job["date"]  # <--- Передаем реальную дату
+        )
+    
+    query = """
+        INSERT INTO job_posting_sources
+        (fingerprint_source, title, description, contact, company_name_raw, source_type, created_at)
+        VALUES ($1, $2, $3, $4, $5, 'telegram', $6)
         ON CONFLICT (fingerprint_source) DO NOTHING
         RETURNING id
     """
