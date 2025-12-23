@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+aiohttp
+asyncpg
+python-dotenv
+telethon
+httpx
