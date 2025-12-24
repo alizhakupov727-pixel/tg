@@ -1,7 +1,6 @@
 from telethon import TelegramClient
 import os
 
-# Подставьте свои данные из env
 api_id = 30189949 
 api_hash = 'da278b737879ca79278df0add24d959a'
 

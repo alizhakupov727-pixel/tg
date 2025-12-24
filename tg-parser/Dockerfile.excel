@@ -1,0 +1,6 @@
+FROM python:3.11-slim
+WORKDIR /app
+RUN pip install pandas asyncpg openpyxl xlsxwriter python-dotenv
+COPY export_data.py .
+COPY parser.env .
+CMD ["python", "export_data.py"]

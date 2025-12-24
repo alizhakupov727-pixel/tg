@@ -3,7 +3,6 @@ import os
 import asyncpg
 
 async def run():
-    # Скрипт возьмет DB_DSN из окружения контейнера
     dsn = os.getenv('DB_DSN')
     try:
         conn = await asyncpg.connect(dsn)

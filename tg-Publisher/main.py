@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import asyncio
-from app.publisher import publish
+from publisher import publish
 
 app = FastAPI(title="Telegram Publisher")
 

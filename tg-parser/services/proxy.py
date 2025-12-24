@@ -1,9 +1,8 @@
-# app/services/proxy.py
 import httpx
 import os
 import logging
 
-PROXY_POOL_URL = os.getenv("PROXY_POOL_URL", "http://proxy-pool-service") # URL сервиса прокси
+PROXY_POOL_URL = os.getenv("PROXY_POOL_URL", "http://proxy-pool-service") 
 logger = logging.getLogger(__name__)
 
 async def get_proxy():
@@ -13,8 +12,7 @@ async def get_proxy():
             resp = await client.get(f"{PROXY_POOL_URL}/get-proxy")
             if resp.status_code == 200:
                 data = resp.json()
-                # Telethon требует формат словаря
-                # data format: {'type': 'http', 'addr': '1.2.3.4', 'port': 8080, ...}
+                
                 return {
                     'proxy_type': data['type'], 
                     'addr': data['host'], 
@@ -31,7 +29,6 @@ async def report_ban(proxy_data: dict):
     if not proxy_data:
         return
     try:
-        # Формируем строку прокси обратно для репорта, если API пула принимает строку
         proxy_str = f"{proxy_data['addr']}:{proxy_data['port']}" 
         async with httpx.AsyncClient() as client:
             await client.post(f"{PROXY_POOL_URL}/ban", json={"proxy": proxy_str})

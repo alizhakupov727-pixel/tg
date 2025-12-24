@@ -1,5 +1,5 @@
-﻿*.env
+﻿.env
+parser.env
+*.xlsx
 __pycache__/
-.venv/
-.idea/
-*.pyc
+venv/

@@ -1,13 +1,11 @@
-# parser.py
 import hashlib
 import logging
 import asyncio
 from telethon import TelegramClient, errors
-from app.config import API_ID, API_HASH, SOURCE_CHANNELS
-from app.filters import extract_contact, is_relevant
-from app.db import save_raw_job
-from app.services.proxy import get_proxy, report_ban
-
+from config import API_ID, API_HASH, SOURCE_CHANNELS
+from filters import extract_contact, is_relevant
+from db import save_raw_job
+from services.proxy import get_proxy, report_ban
 logger = logging.getLogger(__name__)
 
 def generate_fingerprint(channel_id: int, message_id: int) -> str:
@@ -18,7 +16,6 @@ def generate_fingerprint(channel_id: int, message_id: int) -> str:
 async def process_channel(client, channel_name):
     """Парсинг одного канала"""
     try:
-        # Получаем entity канала
         entity = await client.get_entity(channel_name)
         channel_id = entity.id
         
@@ -26,26 +23,21 @@ async def process_channel(client, channel_name):
             if not msg.text:
                 continue
 
-            # 1. Генерация fingerprint (до тяжелой логики)
             fingerprint = generate_fingerprint(channel_id, msg.id)
-            
-            # TODO: Можно добавить проверку существования в БД здесь, 
-            # чтобы не делать extract_contact лишний раз.
-
             text = msg.text.strip()
+            
             if not is_relevant(text):
                 continue
 
-            # Определяем заголовок (например, первая строка сообщения)
-            first_line = text.split('\n')[0][:100] # Берем первую строку, макс 100 символов
+            first_line = text.split('\n')[0][:100] 
             
             job = {
                 "fingerprint": fingerprint,
-                "title": first_line,  # Теперь переменная определена
+                "title": first_line,
                 "description": text,
                 "contact": extract_contact(text),
                 "company_name_raw": None,
-                "date": msg.date.replace(tzinfo=None) # Важно: убираем часовой пояс для базы
+                "date": msg.date.replace(tzinfo=None)
             }
             
             await save_raw_job(job)
@@ -53,20 +45,20 @@ async def process_channel(client, channel_name):
 
     except Exception as e:
         logger.error(f"Error processing {channel_name}: {e}")
-        raise e
+       
 
 async def run_parser():
-    proxy_config = await get_proxy()
-    
-    # Инициализация клиента
-    # Session name 'tg-parser-session' сохранит авторизацию
-    client = TelegramClient('tg-parser', API_ID, API_HASH, proxy=proxy_config)
+    proxy_config = None
+    try:
+        proxy_config = await get_proxy()
+    except Exception as e:
+        logger.warning(f"Could not get proxy, trying direct connection: {e}")
+
+    client = TelegramClient('ali_parser', API_ID, API_HASH, proxy=proxy_config)
 
     try:
         await client.connect()
         if not await client.is_user_authorized():
-            # Внимание: для первого запуска код нужно будет ввести вручную или передать
-            # В продакшене сессия должна быть уже сохранена
             logger.error("Client not authorized! Run interactive login first.")
             return
 
@@ -75,13 +67,12 @@ async def run_parser():
             try:
                 await process_channel(client, channel)
             except (errors.RPCError, errors.FloodWaitError) as e:
-                # Ошибки API Telegram, возможно бан или лимит
                 logger.warning(f"Telegram API Error on {channel}: {e}")
                 if proxy_config:
                     await report_ban(proxy_config)
-                # Здесь можно добавить логику перезапуска с новым прокси
     
     except Exception as e:
         logger.critical(f"Global parser error: {e}")
     finally:
-        await client.disconnect()
+        if 'client' in locals() and client.is_connected():
+            await client.disconnect()
