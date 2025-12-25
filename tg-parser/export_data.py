@@ -21,6 +21,7 @@ async def export_to_excel():
                     description AS "Полный текст",
                     is_published AS "Опубликовано"
                 FROM job_posting_sources
+                WHERE created_at >= CURRENT_DATE  -- Берет только вакансии за СЕГОДНЯ
                 ORDER BY created_at DESC
             """
             

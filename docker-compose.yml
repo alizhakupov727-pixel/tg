@@ -1,0 +1,38 @@
+services:
+  pg-database:
+    image: postgres:15-alpine
+    container_name: pg-database
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=parsers
+    ports:
+      - "5432:5432"
+
+  tg-parser:
+    build: 
+      context: ./tg-parser
+      dockerfile: Dockerfile
+    container_name: parser-container
+    env_file: ./tg-parser/parser.env
+    depends_on:
+      - pg-database
+
+  tg-publisher:
+    build: 
+      context: ./tg-Publisher
+      dockerfile: Dockerfile
+    container_name: publisher-container
+    env_file: ./tg-Publisher/parser.env
+    depends_on:
+      - pg-database
+
+  excel-exporter:
+    build:
+      context: ./tg-parser  
+      dockerfile: Dockerfile.excel 
+    container_name: excel-container
+    env_file: ./tg-Publisher/parser.env 
+    depends_on:
+      - pg-database

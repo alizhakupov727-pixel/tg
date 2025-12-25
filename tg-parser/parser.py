@@ -1,78 +1,77 @@
-import hashlib
-import logging
 import asyncio
-from telethon import TelegramClient, errors
+import logging
+import hashlib
+import re
+from telethon import TelegramClient
 from config import API_ID, API_HASH, SOURCE_CHANNELS
-from filters import extract_contact, is_relevant
-from db import save_raw_job
-from services.proxy import get_proxy, report_ban
+from filters import is_relevant, extract_contact
+from db import save_jobs_batch  
+
 logger = logging.getLogger(__name__)
 
-def generate_fingerprint(channel_id: int, message_id: int) -> str:
-    """Генерация уникального ID согласно ТЗ"""
-    raw = f"tg_{channel_id}_{message_id}"
-    return hashlib.md5(raw.encode()).hexdigest()
+def extract_location(text):
+    text = text.lower()
+    if "алматы" in text or "almaty" in text:
+        return "Алматы"
+    if "астана" in text or "astana" in text:
+        return "Астана"
+    if "ташкент" in text or "tashkent" in text:
+        return "Ташкент"
+    if "шымкент" in text or "shymkent" in text:
+        return "Шымкент"
+    if "удаленка" in text or "remote" in text or "онлайн" in text:
+        return "Remote"
+    return "Remote" 
 
-async def process_channel(client, channel_name):
-    """Парсинг одного канала"""
-    try:
-        entity = await client.get_entity(channel_name)
-        channel_id = entity.id
-        
-        async for msg in client.iter_messages(entity, limit=50):
-            if not msg.text:
-                continue
-
-            fingerprint = generate_fingerprint(channel_id, msg.id)
-            text = msg.text.strip()
-            
-            if not is_relevant(text):
-                continue
-
-            first_line = text.split('\n')[0][:100] 
-            
-            job = {
-                "fingerprint": fingerprint,
-                "title": first_line,
-                "description": text,
-                "contact": extract_contact(text),
-                "company_name_raw": None,
-                "date": msg.date.replace(tzinfo=None)
-            }
-            
-            await save_raw_job(job)
-            logger.info(f"Saved job from {channel_name}: {msg.id}")
-
-    except Exception as e:
-        logger.error(f"Error processing {channel_name}: {e}")
-       
+def extract_salary(text):
+    
+    pattern = r'(?:от|от\s)?(\d[\d\s]*)(?:\s?[-—то\s]+\s?(\d[\d\s]*))?\s?(?:тенге|тг|₸|руб|usd|\$|€)'
+    match = re.search(pattern, text, re.I)
+    if match:
+        s_min = match.group(1).replace(' ', '') if match.group(1) else None
+        s_max = match.group(2).replace(' ', '') if match.group(2) else None
+        return s_min, s_max
+    return None, None
 
 async def run_parser():
-    proxy_config = None
-    try:
-        proxy_config = await get_proxy()
-    except Exception as e:
-        logger.warning(f"Could not get proxy, trying direct connection: {e}")
-
-    client = TelegramClient('ali_parser', API_ID, API_HASH, proxy=proxy_config)
-
+    client = TelegramClient('ali_parser', API_ID, API_HASH)
     try:
         await client.connect()
         if not await client.is_user_authorized():
-            logger.error("Client not authorized! Run interactive login first.")
+            logger.error("Парсер не авторизован!")
             return
 
+        all_jobs = []
         for channel in SOURCE_CHANNELS:
-            logger.info(f"Processing channel: {channel}")
-            try:
-                await process_channel(client, channel)
-            except (errors.RPCError, errors.FloodWaitError) as e:
-                logger.warning(f"Telegram API Error on {channel}: {e}")
-                if proxy_config:
-                    await report_ban(proxy_config)
-    
+            async for message in client.iter_messages(channel, limit=10):
+                if message.text and is_relevant(message.text):
+                    text = message.text.strip()
+                    
+                    s_min, s_max = extract_salary(text)
+                    loc = extract_location(text)
+                    text_hash = hashlib.md5(text.encode('utf-8')).hexdigest()
+
+                    job = {
+                        "source_id": f"{channel}_{message.id}",
+                        "position_name": text.split('\n')[0][:255], 
+                        "vacancy_description": text,
+                        "company_name_raw": str(channel), 
+                        "source_type": "telegram",
+                        "location": loc,  
+                        "contact_social": extract_contact(text), 
+                        "created_at": message.date.replace(tzinfo=None),
+                        "salary_min": s_min,
+                        "salary_max": s_max,
+                        "salary_currency": "KZT", 
+                        "fingerprint": text_hash 
+                    }
+                    all_jobs.append(job)
+
+        if all_jobs:
+            await save_jobs_batch(all_jobs)
+            logger.info(f"Processed {len(all_jobs)} jobs with full fields (Location & Salary included).")
+            
     except Exception as e:
-        logger.critical(f"Global parser error: {e}")
+        logger.error(f"Parser error: {e}")
     finally:
-        if 'client' in locals() and client.is_connected():
-            await client.disconnect()
+        await client.disconnect()
