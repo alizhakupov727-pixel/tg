@@ -9,6 +9,12 @@ from db import save_jobs_batch
 
 logger = logging.getLogger(__name__)
 
+def clean_text(text):
+    if not text: return ""
+    text = text.replace("Хэштег", "").replace("Хештег", "")
+    cleaned = re.sub(r'[\*⚡️📎🤖\[\]⭐🔥📩📍✉️—–-]', ' ', text)
+    return " ".join(cleaned.split()).strip()
+
 def extract_location(text):
     text = text.lower()
     if "алматы" in text or "almaty" in text:
@@ -24,7 +30,6 @@ def extract_location(text):
     return "Remote" 
 
 def extract_salary(text):
-    
     pattern = r'(?:от|от\s)?(\d[\d\s]*)(?:\s?[-—то\s]+\s?(\d[\d\s]*))?\s?(?:тенге|тг|₸|руб|usd|\$|€)'
     match = re.search(pattern, text, re.I)
     if match:
@@ -32,6 +37,41 @@ def extract_salary(text):
         s_max = match.group(2).replace(' ', '') if match.group(2) else None
         return s_min, s_max
     return None, None
+
+def extract_company(text):
+    if not text:
+        return "Не указана"
+
+    known_brands = {
+        "Magnum": ["magnum", "магнум", "magnumgo"],
+        "Arbuz": ["arbuz", "арбуз"],
+        "Halyk Bank": ["halyk", "халык"],
+        "Freedom": ["freedom"],
+        "Kaspi": ["kaspi", "каспи"],
+        "Яндекс": ["yandex", "яндекс", "я.недвиж"]
+    }
+    
+    preview = text[:200].lower()
+    for brand_name, variants in known_brands.items():
+        for variant in variants:
+            if variant in preview:
+                return brand_name
+
+    patterns = [
+        r'(?m)^([A-ZА-Яa-zа-я0-9\s\.\-]{2,30})(?:\s?\(.*?\))?\s+(?:расширяет|ищет|ищут|в поиске)',
+        r'(?:Компания|Работодатель|Company):\s*([A-ZА-Я][a-zA-Zа-яА-Я0-9\s\.\-]+)',
+        r'(?:в|во)\s+([A-ZА-Я][a-zA-Zа-яА-Я0-9\s\.\-]{2,25})'
+    ]
+    
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+        if match:
+            res = match.group(1).strip()
+            res = re.sub(r'\s(и|в|с|на)$', '', res, flags=re.I)
+            if res and len(res.split()) < 5:
+                return res
+    
+    return "Не указана"
 
 async def run_parser():
     client = TelegramClient('ali_parser', API_ID, API_HASH)
@@ -45,20 +85,26 @@ async def run_parser():
         for channel in SOURCE_CHANNELS:
             async for message in client.iter_messages(channel, limit=10):
                 if message.text and is_relevant(message.text):
-                    text = message.text.strip()
+                    raw_text = message.text.strip()
                     
-                    s_min, s_max = extract_salary(text)
-                    loc = extract_location(text)
-                    text_hash = hashlib.md5(text.encode('utf-8')).hexdigest()
+                    s_min, s_max = extract_salary(raw_text)
+                    loc = extract_location(raw_text)
+                    
+                    company_name = extract_company(raw_text)
+                    
+                    first_line = raw_text.split('\n')[0]
+                    position_name = clean_text(first_line)[:255]
+                    
+                    text_hash = hashlib.md5(raw_text.encode('utf-8')).hexdigest()
 
                     job = {
                         "source_id": f"{channel}_{message.id}",
-                        "position_name": text.split('\n')[0][:255], 
-                        "vacancy_description": text,
-                        "company_name_raw": str(channel), 
+                        "position_name": position_name, 
+                        "vacancy_description": clean_text(raw_text), 
+                        "company_name_raw": company_name, 
                         "source_type": "telegram",
                         "location": loc,  
-                        "contact_social": extract_contact(text), 
+                        "contact_social": extract_contact(raw_text), 
                         "created_at": message.date.replace(tzinfo=None),
                         "salary_min": s_min,
                         "salary_max": s_max,
@@ -69,7 +115,7 @@ async def run_parser():
 
         if all_jobs:
             await save_jobs_batch(all_jobs)
-            logger.info(f"Processed {len(all_jobs)} jobs with full fields (Location & Salary included).")
+            logger.info(f"Processed {len(all_jobs)} jobs. Titles cleaned, Companies found.")
             
     except Exception as e:
         logger.error(f"Parser error: {e}")

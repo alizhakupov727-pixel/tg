@@ -15,11 +15,11 @@ async def scheduler():
         try:
             logger.info("Starting automatic parsing cycle...")
             await run_parser()
-            logger.info("Parsing cycle finished. Sleeping for 20 minutes...")
+            logger.info("Parsing cycle finished. Sleeping for 10inutes...")
         except Exception as e:
             logger.error(f"Scheduler error: {e}")
         
-        await asyncio.sleep(1200)
+        await asyncio.sleep(600)
 
 @app.on_event("startup")
 async def startup_event():

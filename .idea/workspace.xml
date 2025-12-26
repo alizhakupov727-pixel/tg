@@ -4,7 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f6a3a828-4774-4696-a4d9-04faae2b6038" name="Changes" comment="" />
+    <list default="true" id="f6a3a828-4774-4696-a4d9-04faae2b6038" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/925448c3-6cb1-4dcb-9509-dd0be273cb4b.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/925448c3-6cb1-4dcb-9509-dd0be273cb4b.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tg-parser/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/tg-parser/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tg-parser/parser.py" beforeDir="false" afterPath="$PROJECT_DIR$/tg-parser/parser.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
