@@ -5,7 +5,7 @@ API_HASH = os.getenv("TG_API_HASH")
 
 SOURCE_CHANNELS = os.getenv(
     "SOURCE_CHANNELS", 
-    "itvacancykz,jobkz_1,careerstation_pm"
+    "itvacancykz,jobkz_1,careerstation_pm,workitkz"
 ).split(",")
 
 DB_DSN = os.getenv("DB_DSN")

@@ -14,82 +14,102 @@ TARGET_CHANNEL = os.getenv('TARGET_CHANNEL')
 bot = Bot(token=BOT_TOKEN)
 
 def clean_html(text):
-    if not text:
-        return ""
-    text = re.sub(r'<[^>]+>', '', text)
+    """Очистка текста для HTML Telegram."""
+    if not text: return ""
+    text = re.sub(r'<[^>]+>', '', text) 
     return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
+def smart_format(text):
+    """Превращает слипшийся текст в красивую структуру с заголовками."""
+    if not text: return ""
+    
+    if len(text) > 3500:
+        text = text[:3500] + "...\n\n[Текст сокращен из-за лимитов Telegram]"
+
+    headers = [
+        "Вакансия:", "Компания:", "Город:", "Формат:", "График:", "Оклад:",
+        "Обязанности:", "Требования:", "Условия:", "Задачи:", "Стек:", 
+        "Будет плюсом:", "Мы предлагаем:", "Кого мы ищем:", "Кратко о роли:",
+        "Требования (обязательно):", "Софт скиллы:", "Для отклика:"
+    ]
+    
+    formatted = text
+    for h in headers:
+        pattern = re.compile(re.escape(h), re.IGNORECASE)
+        formatted = pattern.sub(f"\n<b>{h.upper()}</b>", formatted)
+    
+    formatted = re.sub(r'(?m)^[-—•]\s*', '• ', formatted)
+    formatted = re.sub(r'\n{3,}', '\n\n', formatted)
+    
+    return formatted.strip()
+
 async def publish_jobs(): 
+    logger.info("🚀 ПАБЛИШЕР ЗАПУЩЕН")
     pool = await get_pool()
-    logger.info("PUBLISHER STARTED: Monitoring database...")
     
     while True:
         try:
             async with pool.acquire() as conn:
                 row = await conn.fetchrow("""
-                    SELECT id, position_name, vacancy_description, 
-                           salary_min, salary_max, salary_currency, 
-                           location, contact_social
-                    FROM job_posting_sources 
+                    SELECT id, position_name, vacancy_description, company_name_raw,
+                           contact_social, salary_min, salary_max, salary_currency, location
+                    FROM job_posting_sources
                     WHERE is_published = FALSE 
-                    ORDER BY id ASC 
-                    LIMIT 1
+                    ORDER BY id ASC LIMIT 1
                 """)
 
                 if row:
-                    raw_pos = row['position_name']
-                    if not raw_pos or raw_pos.strip() == "":
-                        raw_pos = row['vacancy_description'].split('\n')[0][:100]
-                    pos_name = clean_html(raw_pos).upper()
-                    
-                    salary_info = ""
+                    raw_pos = row['position_name'] or "ВАКАНСИЯ"
+                    company = row['company_name_raw'] or ""
+                    title_block = f"💼 <b>{raw_pos.upper()}</b>"
+                    if company and company != "Не указана":
+                        title_block += f" в <b>{company}</b>"
+
+                    salary_block = ""
                     if row['salary_min'] or row['salary_max']:
                         s_min = f"{int(row['salary_min']):,}".replace(',', ' ') if row['salary_min'] else "..."
                         s_max = f"{int(row['salary_max']):,}".replace(',', ' ') if row['salary_max'] else "..."
-                        
                         curr = row['salary_currency'] or "₸"
-                        if curr in ["KZT", "тенге", "₸"]: curr = "₸"
-                        elif curr == "USD": curr = "$"
-                        
-                        salary_info = f"💰 <b>ЗП:</b> {s_min} - {s_max} {curr}\n"
+                        salary_block = f"💰 <b>ЗП:</b> {s_min} - {s_max} {curr}\n"
 
-                    location_info = ""
-                    loc = row['location']
-                    if loc and loc.lower() not in ['не указана', 'none', '']:
-                        if "remote" in loc.lower() or "удаленка" in loc.lower():
-                            location_info = "🏠 <b>Формат:</b> Удаленка (Remote)\n"
-                        else:
-                            location_info = f"📍 <b>Локация:</b> {loc}\n"
-                    
-                    description = clean_html(row['vacancy_description'])
-                    if len(description) > 3000:
-                        description = description[:3000] + "..."
+                    loc_block = ""
+                    if row['location'] and row['location'].lower() != "remote":
+                        loc_block = f"📍 <b>Локация:</b> {row['location']}\n"
+                    elif row['location'] and row['location'].lower() == "remote":
+                        loc_block = f"🏠 <b>Формат:</b> Удаленка\n"
 
-                    message = (
-                        f"💼 <b>{pos_name}</b>\n"
-                        f"{salary_info}"
-                        f"{location_info}"
+                    description = smart_format(clean_html(row['vacancy_description']))
+
+                    final_message = (
+                        f"{title_block}\n\n"
+                        f"{salary_block}"
+                        f"{loc_block}"
                         f"──────────────────\n\n"
                         f"{description}\n\n"
+                        f"──────────────────\n"
                         f"✉️ <b>Контакт:</b> {row['contact_social'] or 'в тексте'}\n\n"
                         f"🤖 #вакансия #job #kazakhstan"
                     )
 
                     try:
-                        await bot.send_message(TARGET_CHANNEL, message, parse_mode="HTML")
-                        await conn.execute("UPDATE job_posting_sources SET is_published = TRUE WHERE id = $1", row['id'])
-                        logger.info(f"Published job ID: {row['id']}")
-                    except Exception as send_err:
-                        logger.error(f"Send error: {send_err}")
-                        await bot.send_message(TARGET_CHANNEL, message, parse_mode=None)
-                        await conn.execute("UPDATE job_posting_sources SET is_published = TRUE WHERE id = $1", row['id'])
-
+                        await bot.send_message(TARGET_CHANNEL, final_message, parse_mode="HTML")
+                        logger.info(f"✅ Готово (ID {row['id']}): {raw_pos}")
+                    except Exception as e:
+                        logger.error(f"❌ Ошибка отправки ID {row['id']}: {e}")
+                        
+                        if "can't parse" in str(e).lower():
+                            await bot.send_message(TARGET_CHANNEL, final_message, parse_mode=None)
+                        elif "too long" in str(e).lower():
+                            logger.warning(f"⚠️ Вакансия ID {row['id']} пропущена — слишком длинная.")
+                    
+                    await conn.execute("UPDATE job_posting_sources SET is_published = TRUE WHERE id = $1", row['id'])
+                    
                     await asyncio.sleep(10) 
                 else:
                     await asyncio.sleep(60) 
-                    
+
         except Exception as e:
-            logger.error(f"Loop Error: {e}")
+            logger.error(f"🔥 Ошибка цикла: {e}")
             await asyncio.sleep(10)
 
 if __name__ == '__main__':

@@ -7,17 +7,22 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
       - POSTGRES_DB=parsers
+    networks:
+      - bot-network
     ports:
       - "5432:5432"
 
+
   tg-parser:
-    build: 
-      context: ./tg-parser
-      dockerfile: Dockerfile
-    container_name: parser-container
-    env_file: ./tg-parser/parser.env
-    depends_on:
-      - pg-database
+      build: 
+        context: ./tg-parser
+        dockerfile: Dockerfile
+      container_name: parser-container
+      env_file: ./tg-parser/parser.env
+      depends_on:
+        - pg-database  
+      networks:
+        - bot-network
 
   tg-publisher:
     build: 
@@ -27,12 +32,9 @@ services:
     env_file: ./tg-Publisher/parser.env
     depends_on:
       - pg-database
+    networks:
+      - bot-network
 
-  excel-exporter:
-    build:
-      context: ./tg-parser  
-      dockerfile: Dockerfile.excel 
-    container_name: excel-container
-    env_file: ./tg-Publisher/parser.env 
-    depends_on:
-      - pg-database
+networks:
+  bot-network:
+    driver: bridge

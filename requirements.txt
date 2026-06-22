@@ -1,0 +1,6 @@
+pandas
+python-jobspy
+psycopg2-binary
+requests
+beautifulsoup4
+numpy

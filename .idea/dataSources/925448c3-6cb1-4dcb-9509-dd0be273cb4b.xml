@@ -5140,7 +5140,7 @@ false posixrules
     <table id="374" parent="283" name="job_posting_sources">
       <DetailsLevel>2</DetailsLevel>
       <ObjectId>72810</ObjectId>
-      <StateNumber>60857</StateNumber>
+      <StateNumber>117711</StateNumber>
       <AccessMethodId>2</AccessMethodId>
       <OwnerName>parsers</OwnerName>
     </table>
@@ -8737,12 +8737,14 @@ false posixrules
       <TypeId>23</TypeId>
     </column>
     <column id="944" parent="374" name="source_id">
+      <Comment>Ссылка на запись из Job Posting Sources</Comment>
       <Position>2</Position>
-      <StateNumber>60857</StateNumber>
+      <StateNumber>105879</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
     <column id="945" parent="374" name="position_name">
+      <Comment>Описание вакансии</Comment>
       <Position>3</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>text|0s</StoredType>
@@ -8756,6 +8758,7 @@ false posixrules
       <TypeId>25</TypeId>
     </column>
     <column id="947" parent="374" name="company_name_raw">
+      <Comment>Название компании из источника</Comment>
       <Position>5</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
@@ -8763,11 +8766,12 @@ false posixrules
     </column>
     <column id="948" parent="374" name="source_type">
       <Position>6</Position>
-      <StateNumber>60857</StateNumber>
-      <StoredType>varchar(50)|0s</StoredType>
-      <TypeId>1043</TypeId>
+      <StateNumber>111397</StateNumber>
+      <StoredType>sources_types_enum|0s</StoredType>
+      <TypeId>74290</TypeId>
     </column>
     <column id="949" parent="374" name="location">
+      <Comment>Город / регион</Comment>
       <Position>7</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>text|0s</StoredType>
@@ -8780,78 +8784,195 @@ false posixrules
       <TypeId>1043</TypeId>
     </column>
     <column id="951" parent="374" name="salary_min">
+      <Comment>Минимальная зарплата (от)</Comment>
       <Position>9</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>numeric|0s</StoredType>
       <TypeId>1700</TypeId>
     </column>
     <column id="952" parent="374" name="salary_max">
+      <Comment>Максимальная зарплата (до)</Comment>
       <Position>10</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>numeric|0s</StoredType>
       <TypeId>1700</TypeId>
     </column>
     <column id="953" parent="374" name="salary_currency">
+      <Comment>Валюта зарплаты (KZT)</Comment>
       <Position>11</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>varchar(10)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="954" parent="374" name="is_published">
-      <DefaultExpression>false</DefaultExpression>
-      <Position>12</Position>
-      <StateNumber>60857</StateNumber>
-      <StoredType>boolean|0s</StoredType>
-      <TypeId>16</TypeId>
-    </column>
-    <column id="955" parent="374" name="created_at">
+    <column id="954" parent="374" name="created_at">
+      <Comment>Дата создания</Comment>
       <DefaultExpression>CURRENT_TIMESTAMP</DefaultExpression>
       <Position>13</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>timestamp|0s</StoredType>
       <TypeId>1114</TypeId>
     </column>
-    <column id="956" parent="374" name="created_by">
+    <column id="955" parent="374" name="created_by">
       <DefaultExpression>&apos;system_parser&apos;::character varying</DefaultExpression>
       <Position>14</Position>
       <StateNumber>60857</StateNumber>
       <StoredType>varchar(255)|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <index id="957" parent="374" name="job_posting_sources_pkey">
+    <column id="956" parent="374" name="company_id">
+      <Comment>Компания (нормализованная)</Comment>
+      <Position>16</Position>
+      <StateNumber>105729</StateNumber>
+      <StoredType>uuid|0s</StoredType>
+      <TypeId>2950</TypeId>
+    </column>
+    <column id="957" parent="374" name="specialization">
+      <Comment>Специализация вакансии</Comment>
+      <Position>17</Position>
+      <StateNumber>105896</StateNumber>
+      <StoredType>varchar|0s</StoredType>
+      <TypeId>1043</TypeId>
+    </column>
+    <column id="958" parent="374" name="experience_years">
+      <Comment>Требуемый опыт работы</Comment>
+      <Position>18</Position>
+      <StateNumber>105952</StateNumber>
+      <StoredType>varchar|0s</StoredType>
+      <TypeId>1043</TypeId>
+    </column>
+    <column id="959" parent="374" name="salary_type">
+      <Comment>Тип зарплаты (NET / GROSS / null)</Comment>
+      <Position>19</Position>
+      <StateNumber>105976</StateNumber>
+      <StoredType>salary_type_enum|0s</StoredType>
+      <TypeId>72701</TypeId>
+    </column>
+    <column id="960" parent="374" name="address">
+      <Comment>Адрес работы</Comment>
+      <Position>20</Position>
+      <StateNumber>106018</StateNumber>
+      <StoredType>varchar|0s</StoredType>
+      <TypeId>1043</TypeId>
+    </column>
+    <column id="961" parent="374" name="education">
+      <Comment>Требуемое образование</Comment>
+      <Position>21</Position>
+      <StateNumber>106022</StateNumber>
+      <StoredType>varchar|0s</StoredType>
+      <TypeId>1043</TypeId>
+    </column>
+    <column id="962" parent="374" name="contact_name">
+      <Comment>Имя контактного лица</Comment>
+      <Position>22</Position>
+      <StateNumber>106027</StateNumber>
+      <StoredType>varchar|0s</StoredType>
+      <TypeId>1043</TypeId>
+    </column>
+    <column id="963" parent="374" name="contact_phone">
+      <Comment>Телефон контактного лица</Comment>
+      <Position>23</Position>
+      <StateNumber>106042</StateNumber>
+      <StoredType>varchar|0s</StoredType>
+      <TypeId>1043</TypeId>
+    </column>
+    <column id="964" parent="374" name="is_published">
+      <DefaultExpression>false</DefaultExpression>
+      <Position>24</Position>
+      <StateNumber>117711</StateNumber>
+      <StoredType>boolean|0s</StoredType>
+      <TypeId>16</TypeId>
+    </column>
+    <index id="965" parent="374" name="job_posting_sources_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>72819</ObjectId>
       <Primary>1</Primary>
-      <StateNumber>60857</StateNumber>
+      <StateNumber>111397</StateNumber>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <index id="958" parent="374" name="job_posting_sources_source_id_key">
+    <index id="966" parent="374" name="job_posting_sources_source_id_key">
       <ColNames>source_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
-      <ObjectId>72821</ObjectId>
-      <StateNumber>60857</StateNumber>
+      <ObjectId>74082</ObjectId>
+      <StateNumber>111397</StateNumber>
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
       <CollationNames>default</CollationNames>
       <CollationIds>100</CollationIds>
       <CollationParentNames>pg_catalog</CollationParentNames>
     </index>
-    <key id="959" parent="374" name="job_posting_sources_pkey">
+    <index id="967" parent="374" name="unique_source_id">
+      <ColNames>source_id</ColNames>
+      <ObjectId>74084</ObjectId>
+      <StateNumber>111397</StateNumber>
+      <Unique>1</Unique>
+      <AccessMethodId>403</AccessMethodId>
+      <CollationNames>default</CollationNames>
+      <CollationIds>100</CollationIds>
+      <CollationParentNames>pg_catalog</CollationParentNames>
+    </index>
+    <index id="968" parent="374" name="idx_job_posting_sources_source_id">
+      <ColNames>source_id</ColNames>
+      <ObjectId>74086</ObjectId>
+      <StateNumber>111397</StateNumber>
+      <AccessMethodId>403</AccessMethodId>
+      <CollationNames>default</CollationNames>
+      <CollationIds>100</CollationIds>
+      <CollationParentNames>pg_catalog</CollationParentNames>
+    </index>
+    <index id="969" parent="374" name="idx_job_posting_sources_position_name">
+      <ColNames>position_name</ColNames>
+      <ObjectId>73095</ObjectId>
+      <StateNumber>111397</StateNumber>
+      <AccessMethodId>403</AccessMethodId>
+      <CollationNames>default</CollationNames>
+      <CollationIds>100</CollationIds>
+      <CollationParentNames>pg_catalog</CollationParentNames>
+    </index>
+    <index id="970" parent="374" name="idx_job_posting_sources_company_name">
+      <ColNames>company_name_raw</ColNames>
+      <ObjectId>73096</ObjectId>
+      <StateNumber>111397</StateNumber>
+      <AccessMethodId>403</AccessMethodId>
+      <CollationNames>default</CollationNames>
+      <CollationIds>100</CollationIds>
+      <CollationParentNames>pg_catalog</CollationParentNames>
+    </index>
+    <index id="971" parent="374" name="idx_job_posting_sources_location">
+      <ColNames>location</ColNames>
+      <ObjectId>73097</ObjectId>
+      <StateNumber>111397</StateNumber>
+      <AccessMethodId>403</AccessMethodId>
+      <CollationNames>default</CollationNames>
+      <CollationIds>100</CollationIds>
+      <CollationParentNames>pg_catalog</CollationParentNames>
+    </index>
+    <index id="972" parent="374" name="idx_job_posting_sources_created_at">
+      <ColNames>created_at</ColNames>
+      <ObjectId>73098</ObjectId>
+      <StateNumber>111397</StateNumber>
+      <AccessMethodId>403</AccessMethodId>
+    </index>
+    <key id="973" parent="374" name="job_posting_sources_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>72820</ObjectId>
       <Primary>1</Primary>
       <StateNumber>60857</StateNumber>
       <UnderlyingIndexId>72819</UnderlyingIndexId>
     </key>
-    <key id="960" parent="374" name="job_posting_sources_source_id_key">
+    <key id="974" parent="374" name="job_posting_sources_source_id_key">
       <NameSurrogate>1</NameSurrogate>
-      <ObjectId>72822</ObjectId>
-      <StateNumber>60857</StateNumber>
-      <UnderlyingIndexId>72821</UnderlyingIndexId>
+      <ObjectId>74083</ObjectId>
+      <StateNumber>105879</StateNumber>
+      <UnderlyingIndexId>74082</UnderlyingIndexId>
     </key>
-    <column id="961" parent="375" name="id">
+    <key id="975" parent="374" name="unique_source_id">
+      <ObjectId>74085</ObjectId>
+      <StateNumber>105879</StateNumber>
+      <UnderlyingIndexId>74084</UnderlyingIndexId>
+    </key>
+    <column id="976" parent="375" name="id">
       <DefaultExpression>nextval(&apos;job_postings_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -8860,7 +8981,7 @@ false posixrules
       <SequenceId>68328</SequenceId>
       <TypeId>20</TypeId>
     </column>
-    <column id="962" parent="375" name="canonical_source">
+    <column id="977" parent="375" name="canonical_source">
       <DefaultExpression>&apos;hh&apos;::text</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>2</Position>
@@ -8868,80 +8989,80 @@ false posixrules
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="963" parent="375" name="source_url">
+    <column id="978" parent="375" name="source_url">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="964" parent="375" name="published_at">
+    <column id="979" parent="375" name="published_at">
       <Position>4</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <column id="965" parent="375" name="title">
+    <column id="980" parent="375" name="title">
       <Position>5</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="966" parent="375" name="title_norm">
+    <column id="981" parent="375" name="title_norm">
       <Position>6</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="967" parent="375" name="company_name">
+    <column id="982" parent="375" name="company_name">
       <Position>7</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="968" parent="375" name="company_name_norm">
+    <column id="983" parent="375" name="company_name_norm">
       <Position>8</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="969" parent="375" name="location">
+    <column id="984" parent="375" name="location">
       <Position>9</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="970" parent="375" name="location_norm">
+    <column id="985" parent="375" name="location_norm">
       <Position>10</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="971" parent="375" name="contact">
+    <column id="986" parent="375" name="contact">
       <Position>11</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="972" parent="375" name="contact_norm">
+    <column id="987" parent="375" name="contact_norm">
       <Position>12</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="973" parent="375" name="salary">
+    <column id="988" parent="375" name="salary">
       <Position>13</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="974" parent="375" name="salary_norm">
+    <column id="989" parent="375" name="salary_norm">
       <Position>14</Position>
       <StateNumber>28795</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="975" parent="375" name="created_at">
+    <column id="990" parent="375" name="created_at">
       <DefaultExpression>now()</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>15</Position>
@@ -8949,7 +9070,7 @@ false posixrules
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <column id="976" parent="375" name="updated_at">
+    <column id="991" parent="375" name="updated_at">
       <DefaultExpression>now()</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>16</Position>
@@ -8957,7 +9078,7 @@ false posixrules
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <index id="977" parent="375" name="job_postings_pkey">
+    <index id="992" parent="375" name="job_postings_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>68338</ObjectId>
@@ -8966,21 +9087,21 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="978" parent="375" name="job_postings_pkey">
+    <key id="993" parent="375" name="job_postings_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>68339</ObjectId>
       <Primary>1</Primary>
       <StateNumber>28795</StateNumber>
       <UnderlyingIndexId>68338</UnderlyingIndexId>
     </key>
-    <trigger id="979" parent="375" name="trg_job_postings_updated_at">
+    <trigger id="994" parent="375" name="trg_job_postings_updated_at">
       <Events>U</Events>
       <ObjectId>68340</ObjectId>
       <StateNumber>28796</StateNumber>
       <Turn>before-row</Turn>
       <CallRoutineId>68289</CallRoutineId>
     </trigger>
-    <column id="980" parent="376" name="id">
+    <column id="995" parent="376" name="id">
       <DefaultExpression>nextval(&apos;parsing_configs_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -8989,41 +9110,41 @@ false posixrules
       <SequenceId>71143</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="981" parent="376" name="source">
+    <column id="996" parent="376" name="source">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="982" parent="376" name="config_key">
+    <column id="997" parent="376" name="config_key">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="983" parent="376" name="config_value">
+    <column id="998" parent="376" name="config_value">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="984" parent="376" name="is_active">
+    <column id="999" parent="376" name="is_active">
       <Position>5</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>boolean|0s</StoredType>
       <TypeId>16</TypeId>
     </column>
-    <column id="985" parent="376" name="updated_at">
+    <column id="1000" parent="376" name="updated_at">
       <DefaultExpression>now()</DefaultExpression>
       <Position>6</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <index id="986" parent="376" name="parsing_configs_pkey">
+    <index id="1001" parent="376" name="parsing_configs_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71151</ObjectId>
@@ -9032,14 +9153,14 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="987" parent="376" name="parsing_configs_pkey">
+    <key id="1002" parent="376" name="parsing_configs_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71152</ObjectId>
       <Primary>1</Primary>
       <StateNumber>31848</StateNumber>
       <UnderlyingIndexId>71151</UnderlyingIndexId>
     </key>
-    <column id="988" parent="377" name="id">
+    <column id="1003" parent="377" name="id">
       <DefaultExpression>nextval(&apos;parsing_logs_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -9048,53 +9169,53 @@ false posixrules
       <SequenceId>71153</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="989" parent="377" name="source">
+    <column id="1004" parent="377" name="source">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="990" parent="377" name="operation">
+    <column id="1005" parent="377" name="operation">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="991" parent="377" name="status">
+    <column id="1006" parent="377" name="status">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="992" parent="377" name="message">
+    <column id="1007" parent="377" name="message">
       <Position>5</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="993" parent="377" name="vacancies_processed">
+    <column id="1008" parent="377" name="vacancies_processed">
       <Position>6</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="994" parent="377" name="execution_time">
+    <column id="1009" parent="377" name="execution_time">
       <Position>7</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>double precision|0s</StoredType>
       <TypeId>701</TypeId>
     </column>
-    <column id="995" parent="377" name="created_at">
+    <column id="1010" parent="377" name="created_at">
       <DefaultExpression>now()</DefaultExpression>
       <Position>8</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <index id="996" parent="377" name="parsing_logs_pkey">
+    <index id="1011" parent="377" name="parsing_logs_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71161</ObjectId>
@@ -9103,14 +9224,14 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="997" parent="377" name="parsing_logs_pkey">
+    <key id="1012" parent="377" name="parsing_logs_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71162</ObjectId>
       <Primary>1</Primary>
       <StateNumber>31848</StateNumber>
       <UnderlyingIndexId>71161</UnderlyingIndexId>
     </key>
-    <column id="998" parent="378" name="id">
+    <column id="1013" parent="378" name="id">
       <DefaultExpression>nextval(&apos;pipeline_config_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -9119,7 +9240,7 @@ false posixrules
       <SequenceId>68640</SequenceId>
       <TypeId>20</TypeId>
     </column>
-    <column id="999" parent="378" name="active">
+    <column id="1014" parent="378" name="active">
       <DefaultExpression>true</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>2</Position>
@@ -9127,21 +9248,21 @@ false posixrules
       <StoredType>boolean|0s</StoredType>
       <TypeId>16</TypeId>
     </column>
-    <column id="1000" parent="378" name="search_text">
+    <column id="1015" parent="378" name="search_text">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>29257</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="1001" parent="378" name="area_id">
+    <column id="1016" parent="378" name="area_id">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StateNumber>29257</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1002" parent="378" name="per_page">
+    <column id="1017" parent="378" name="per_page">
       <DefaultExpression>100</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>5</Position>
@@ -9149,7 +9270,7 @@ false posixrules
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1003" parent="378" name="pages_limit">
+    <column id="1018" parent="378" name="pages_limit">
       <DefaultExpression>5</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>6</Position>
@@ -9157,7 +9278,7 @@ false posixrules
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1004" parent="378" name="created_at">
+    <column id="1019" parent="378" name="created_at">
       <DefaultExpression>now()</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>7</Position>
@@ -9165,7 +9286,7 @@ false posixrules
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <index id="1005" parent="378" name="pipeline_config_pkey">
+    <index id="1020" parent="378" name="pipeline_config_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>68651</ObjectId>
@@ -9174,14 +9295,14 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="1006" parent="378" name="pipeline_config_pkey">
+    <key id="1021" parent="378" name="pipeline_config_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>68652</ObjectId>
       <Primary>1</Primary>
       <StateNumber>29257</StateNumber>
       <UnderlyingIndexId>68651</UnderlyingIndexId>
     </key>
-    <column id="1007" parent="379" name="id">
+    <column id="1022" parent="379" name="id">
       <DefaultExpression>nextval(&apos;responses_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -9190,28 +9311,28 @@ false posixrules
       <SequenceId>71222</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="1008" parent="379" name="vacancy_id">
+    <column id="1023" parent="379" name="vacancy_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1009" parent="379" name="seeker_id">
+    <column id="1024" parent="379" name="seeker_id">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1010" parent="379" name="created_at">
+    <column id="1025" parent="379" name="created_at">
       <DefaultExpression>now()</DefaultExpression>
       <Position>4</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <foreign-key id="1011" parent="379" name="responses_vacancy_id_fkey">
+    <foreign-key id="1026" parent="379" name="responses_vacancy_id_fkey">
       <ColNames>vacancy_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71230</ObjectId>
@@ -9219,7 +9340,7 @@ false posixrules
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>71164</RefTableId>
     </foreign-key>
-    <foreign-key id="1012" parent="379" name="responses_seeker_id_fkey">
+    <foreign-key id="1027" parent="379" name="responses_seeker_id_fkey">
       <ColNames>seeker_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71235</ObjectId>
@@ -9227,7 +9348,7 @@ false posixrules
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>71110</RefTableId>
     </foreign-key>
-    <index id="1013" parent="379" name="responses_pkey">
+    <index id="1028" parent="379" name="responses_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71228</ObjectId>
@@ -9236,14 +9357,14 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="1014" parent="379" name="responses_pkey">
+    <key id="1029" parent="379" name="responses_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71229</ObjectId>
       <Primary>1</Primary>
       <StateNumber>31848</StateNumber>
       <UnderlyingIndexId>71228</UnderlyingIndexId>
     </key>
-    <column id="1015" parent="380" name="id">
+    <column id="1030" parent="380" name="id">
       <DefaultExpression>nextval(&apos;seekers_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -9252,54 +9373,54 @@ false posixrules
       <SequenceId>71109</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="1016" parent="380" name="telegram_id">
+    <column id="1031" parent="380" name="telegram_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>bigint|0s</StoredType>
       <TypeId>20</TypeId>
     </column>
-    <column id="1017" parent="380" name="username">
+    <column id="1032" parent="380" name="username">
       <Position>3</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1018" parent="380" name="specialty">
+    <column id="1033" parent="380" name="specialty">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1019" parent="380" name="level">
+    <column id="1034" parent="380" name="level">
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1020" parent="380" name="desired_salary">
+    <column id="1035" parent="380" name="desired_salary">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1021" parent="380" name="cv_file_id">
+    <column id="1036" parent="380" name="cv_file_id">
       <Position>7</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1022" parent="380" name="created_at">
+    <column id="1037" parent="380" name="created_at">
       <DefaultExpression>now()</DefaultExpression>
       <Position>8</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <index id="1023" parent="380" name="seekers_pkey">
+    <index id="1038" parent="380" name="seekers_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71117</ObjectId>
@@ -9308,7 +9429,7 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <index id="1024" parent="380" name="seekers_telegram_id_key">
+    <index id="1039" parent="380" name="seekers_telegram_id_key">
       <ColNames>telegram_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71119</ObjectId>
@@ -9316,20 +9437,20 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="1025" parent="380" name="seekers_pkey">
+    <key id="1040" parent="380" name="seekers_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71118</ObjectId>
       <Primary>1</Primary>
       <StateNumber>31848</StateNumber>
       <UnderlyingIndexId>71117</UnderlyingIndexId>
     </key>
-    <key id="1026" parent="380" name="seekers_telegram_id_key">
+    <key id="1041" parent="380" name="seekers_telegram_id_key">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71120</ObjectId>
       <StateNumber>31848</StateNumber>
       <UnderlyingIndexId>71119</UnderlyingIndexId>
     </key>
-    <column id="1027" parent="381" name="id">
+    <column id="1042" parent="381" name="id">
       <DefaultExpression>nextval(&apos;vacancies_id_seq&apos;::regclass)</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
@@ -9338,135 +9459,135 @@ false posixrules
       <SequenceId>71163</SequenceId>
       <TypeId>23</TypeId>
     </column>
-    <column id="1028" parent="381" name="employer_id">
+    <column id="1043" parent="381" name="employer_id">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1029" parent="381" name="position">
+    <column id="1044" parent="381" name="position">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1030" parent="381" name="level">
+    <column id="1045" parent="381" name="level">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1031" parent="381" name="salary">
+    <column id="1046" parent="381" name="salary">
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1032" parent="381" name="city">
+    <column id="1047" parent="381" name="city">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1033" parent="381" name="work_format">
+    <column id="1048" parent="381" name="work_format">
       <NotNull>1</NotNull>
       <Position>7</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1034" parent="381" name="link">
+    <column id="1049" parent="381" name="link">
       <Position>8</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1035" parent="381" name="description">
+    <column id="1050" parent="381" name="description">
       <Position>9</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>text|0s</StoredType>
       <TypeId>25</TypeId>
     </column>
-    <column id="1036" parent="381" name="status">
+    <column id="1051" parent="381" name="status">
       <Position>10</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1037" parent="381" name="created_at">
+    <column id="1052" parent="381" name="created_at">
       <DefaultExpression>now()</DefaultExpression>
       <Position>11</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <column id="1038" parent="381" name="contact">
+    <column id="1053" parent="381" name="contact">
       <Position>12</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1039" parent="381" name="channel_message_id">
+    <column id="1054" parent="381" name="channel_message_id">
       <Position>13</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <column id="1040" parent="381" name="source">
+    <column id="1055" parent="381" name="source">
       <Position>14</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1041" parent="381" name="source_id">
+    <column id="1056" parent="381" name="source_id">
       <Position>15</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1042" parent="381" name="source_url">
+    <column id="1057" parent="381" name="source_url">
       <Position>16</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1043" parent="381" name="parsed_at">
+    <column id="1058" parent="381" name="parsed_at">
       <Position>17</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>timestamp with time zone|0s</StoredType>
       <TypeId>1184</TypeId>
     </column>
-    <column id="1044" parent="381" name="confidence_score">
+    <column id="1059" parent="381" name="confidence_score">
       <Position>18</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>double precision|0s</StoredType>
       <TypeId>701</TypeId>
     </column>
-    <column id="1045" parent="381" name="duplicate_group_id">
+    <column id="1060" parent="381" name="duplicate_group_id">
       <Position>19</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>varchar|0s</StoredType>
       <TypeId>1043</TypeId>
     </column>
-    <column id="1046" parent="381" name="parsing_metadata">
+    <column id="1061" parent="381" name="parsing_metadata">
       <Position>20</Position>
       <StateNumber>31848</StateNumber>
       <StoredType>json|0s</StoredType>
       <TypeId>114</TypeId>
     </column>
-    <column id="1047" parent="381" name="is_published">
+    <column id="1062" parent="381" name="is_published">
       <DefaultExpression>0</DefaultExpression>
       <Position>21</Position>
       <StateNumber>36737</StateNumber>
       <StoredType>integer|0s</StoredType>
       <TypeId>23</TypeId>
     </column>
-    <foreign-key id="1048" parent="381" name="vacancies_employer_id_fkey">
+    <foreign-key id="1063" parent="381" name="vacancies_employer_id_fkey">
       <ColNames>employer_id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71173</ObjectId>
@@ -9474,7 +9595,7 @@ false posixrules
       <RefKeyColPositions>1</RefKeyColPositions>
       <RefTableId>71098</RefTableId>
     </foreign-key>
-    <index id="1049" parent="381" name="vacancies_pkey">
+    <index id="1064" parent="381" name="vacancies_pkey">
       <ColNames>id</ColNames>
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71171</ObjectId>
@@ -9483,7 +9604,7 @@ false posixrules
       <Unique>1</Unique>
       <AccessMethodId>403</AccessMethodId>
     </index>
-    <key id="1050" parent="381" name="vacancies_pkey">
+    <key id="1065" parent="381" name="vacancies_pkey">
       <NameSurrogate>1</NameSurrogate>
       <ObjectId>71172</ObjectId>
       <Primary>1</Primary>

@@ -4,3 +4,11 @@ telethon
 asyncpg
 python-dotenv
 httpx
+PySocks
+playwright
+playwright-stealth
+psycopg2-binary
+xlsxwriter
+pandas
+numpy
+python-jobspy

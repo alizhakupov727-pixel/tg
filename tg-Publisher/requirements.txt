@@ -6,3 +6,5 @@ python-dotenv
 telethon
 httpx
 aiogram
+playwright
+playwright-stealth
